@@ -1,0 +1,2010 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aruna-Mahat Digital Twin</title>
+  <style>
+    :root {
+      --bg-0: #05101a;
+      --bg-1: #081523;
+      --bg-2: #0d2335;
+      --panel: rgba(7, 17, 28, 0.78);
+      --panel-2: rgba(10, 24, 38, 0.86);
+      --line: rgba(145, 189, 224, 0.18);
+      --line-strong: rgba(145, 189, 224, 0.34);
+      --text: #eef7ff;
+      --muted: #afc7da;
+      --accent: #7dd7ff;
+      --accent-2: #9af0c7;
+      --warm: #f1c37d;
+      --danger: #ff8f7d;
+      --shadow: rgba(0, 0, 0, 0.28);
+      --font-ui: "IBM Plex Sans", "Segoe UI", sans-serif;
+      --font-display: "Space Grotesk", "Aptos", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(62, 121, 184, 0.16), transparent 24%),
+        radial-gradient(circle at 82% 12%, rgba(225, 151, 62, 0.11), transparent 24%),
+        linear-gradient(180deg, var(--bg-2) 0%, var(--bg-0) 100%);
+      color: var(--text);
+      font-family: var(--font-ui);
+    }
+
+    body {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+    }
+
+    aside {
+      min-height: 100vh;
+      padding: 22px 18px 18px;
+      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(5, 13, 22, 0.94), rgba(4, 10, 18, 0.88));
+      backdrop-filter: blur(14px);
+      overflow: auto;
+    }
+
+    main {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 30px;
+      line-height: 0.98;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    h2 {
+      margin: 18px 0 10px;
+      color: var(--warm);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    p,
+    li,
+    label,
+    button,
+    input {
+      font-size: 14px;
+      line-height: 1.42;
+    }
+
+    .lede {
+      margin: 0 0 14px;
+      color: var(--muted);
+      max-width: 32ch;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pill-row,
+    .mode-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .pill-row {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .mode-row {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      padding: 10px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    button:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    button.active,
+    button[data-preset].active {
+      background: linear-gradient(90deg, rgba(125, 215, 255, 0.24), rgba(154, 240, 199, 0.16));
+      border-color: rgba(125, 215, 255, 0.52);
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 12px 12px 10px;
+      box-shadow: 0 10px 24px var(--shadow);
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mini {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .help-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+      background: none;
+      border: none;
+      padding: 0;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .help-link:hover {
+      text-decoration: underline;
+      transform: none;
+    }
+
+    .control {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(145, 189, 224, 0.12);
+      background: rgba(255, 255, 255, 0.018);
+    }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .control input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(145, 189, 224, 0.14);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric .value {
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .metric .sub {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .event-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .event-list li {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(145, 189, 224, 0.12);
+      background: rgba(255, 255, 255, 0.018);
+    }
+
+    .event-list b {
+      color: var(--text);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .capture-form {
+      display: grid;
+      gap: 8px;
+    }
+
+    .capture-form input,
+    .capture-form textarea {
+      width: 100%;
+      border: 1px solid rgba(145, 189, 224, 0.16);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      padding: 10px 12px;
+      font: inherit;
+    }
+
+    .capture-form textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .capture-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .capture-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .capture-item {
+      border: 1px solid rgba(145, 189, 224, 0.12);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 10px 11px;
+    }
+
+    .capture-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .capture-item .meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .capture-item .note {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 10, 18, 0.76);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(920px, 100%);
+      max-height: min(86vh, 980px);
+      overflow: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(7, 17, 28, 0.98), rgba(6, 14, 24, 0.98));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
+      padding: 22px 22px 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 24px;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      font-family: var(--font-display);
+    }
+
+    .modal-close {
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .modal-card {
+      border: 1px solid rgba(145, 189, 224, 0.14);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 14px 14px 12px;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--warm);
+    }
+
+    .modal-card p,
+    .modal-card li {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .modal-card ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .legend-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(145, 189, 224, 0.12);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.18);
+    }
+
+    .legend-line {
+      width: 18px;
+      height: 0;
+      border-top: 2px dashed rgba(173, 214, 245, 0.8);
+      flex: 0 0 auto;
+    }
+
+    .legend-shadow {
+      width: 18px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(4, 10, 18, 0.34);
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 860px) {
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .legend-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100vh;
+    }
+
+    .overlay {
+      display: none;
+    }
+
+    .card {
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px var(--shadow);
+      pointer-events: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .draggable-card {
+      transform: translate(var(--drag-x, 0px), var(--drag-y, 0px));
+    }
+
+    .card-handle {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: -4px 0 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card-grip {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: move;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(145, 189, 224, 0.16);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-family: var(--font-display);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .status-card .headline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-family: var(--font-display);
+      font-size: 18px;
+    }
+
+    .meter-label {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text);
+    }
+
+    .status-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .status-list li {
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .status-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(125, 215, 255, 0.55);
+    }
+
+    .meter {
+      margin-top: 12px;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .meter span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--warm), var(--danger));
+    }
+
+    .bottom-dock {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      display: grid;
+      grid-template-columns: minmax(340px, 1.1fr) minmax(320px, 0.9fr);
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+    }
+
+    .timeline-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .timeline-bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, rgba(125, 215, 255, 0.85), rgba(241, 195, 125, 0.85));
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend i {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      border-radius: 50%;
+    }
+
+    .small-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .small-grid strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      body {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        min-height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+
+      canvas {
+        height: 74vh;
+      }
+
+      .bottom-dock {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Digital Twin Lab</h1>
+    <p class="lede">Operational console for the `Aruna-Mahat-Eka-Dvaya-Shruti` exoworld. Use it to stress-test the astronomy, forecast plume windows, and tune the system for the novel and its digital twin.</p>
+
+    <h2>View Modes</h2>
+    <div class="mode-row">
+      <button class="active" data-mode="system">System</button>
+      <button data-mode="sky">Sky</button>
+      <button data-mode="stability">Stability</button>
+      <button data-mode="twin">Twin</button>
+    </div>
+
+    <h2>Mission Presets</h2>
+    <div class="pill-row">
+      <button class="active" data-preset="baseline">Baseline</button>
+      <button data-preset="hightide">High Tide</button>
+      <button data-preset="edge">Edge Case</button>
+    </div>
+
+    <h2>Live View</h2>
+    <div class="panel">
+      <h3 id="sceneTitle">System view</h3>
+      <p id="sceneText">Nested orbital architecture: Aruna at the center, Mahat in the cold outer zone, the Eka-Dvaya binary circling a shared barycenter, and Shruti acting as the resonance keeper.</p>
+    </div>
+
+    <h2>Live Status</h2>
+    <div class="panel status-card">
+      <div class="headline">
+        <span id="statusHeadline">Baseline system is comfortably plausible.</span>
+        <span class="badge" id="statusBadge">Nominal</span>
+      </div>
+      <ul class="status-list" id="statusList"></ul>
+      <div class="meter-label">
+        <span>Plausibility risk meter</span>
+        <span>Low to high</span>
+      </div>
+      <div class="meter"><span id="riskFill"></span></div>
+    </div>
+
+    <div class="panel">
+      <h3>Scenario Note</h3>
+      <p class="mini" id="presetNote">Baseline keeps the binary pair comfortably plausible while still giving Eka strong tidal flexing, a bright sky companion, and long-cycle plume variability.</p>
+      <button class="help-link" id="openHelpButton" type="button">Open full simulation guide</button>
+    </div>
+
+    <h2>Primary Controls</h2>
+    <div class="stack">
+      <div class="control">
+        <label for="starLuminosity"><span>Star luminosity</span><span id="starLuminosityValue"></span></label>
+        <input id="starLuminosity" type="range" min="0.25" max="0.75" step="0.01" value="0.40">
+        <div class="mini">Lower luminosity keeps Mahat in a colder regime at the same distance.</div>
+      </div>
+
+      <div class="control">
+        <label for="planetDistance"><span>Planet distance from star</span><span id="planetDistanceValue"></span></label>
+        <input id="planetDistance" type="range" min="1.1" max="2.6" step="0.01" value="1.80">
+        <div class="mini">Semi-major axis in AU.</div>
+      </div>
+
+      <div class="control">
+        <label for="planetMass"><span>Planet mass</span><span id="planetMassValue"></span></label>
+        <input id="planetMass" type="range" min="0.08" max="0.60" step="0.01" value="0.22">
+        <div class="mini">More mass raises tidal forcing and magnetospheric harshness.</div>
+      </div>
+
+      <div class="control">
+        <label for="pairOrbit"><span>Binary pair orbit around Mahat</span><span id="pairOrbitValue"></span></label>
+        <input id="pairOrbit" type="range" min="180000" max="700000" step="1000" value="410000">
+        <div class="mini">Distance of the Eka-Dvaya barycenter from Mahat.</div>
+      </div>
+
+      <div class="control">
+        <label for="pairSeparation"><span>Eka-Dvaya separation</span><span id="pairSeparationValue"></span></label>
+        <input id="pairSeparation" type="range" min="5000" max="22000" step="100" value="11000">
+        <div class="mini">Bigger separation makes the sky more dramatic but the binary less robust.</div>
+      </div>
+
+      <div class="control">
+        <label for="pairEccentricity"><span>Pair eccentricity</span><span id="pairEccentricityValue"></span></label>
+        <input id="pairEccentricity" type="range" min="0.000" max="0.120" step="0.001" value="0.018">
+        <div class="mini">A small offset from circular keeps the interior flexing.</div>
+      </div>
+
+      <div class="control">
+        <label for="shrutiResonance"><span>Shruti resonance ratio</span><span id="shrutiResonanceValue"></span></label>
+        <input id="shrutiResonance" type="range" min="1.5" max="3.0" step="0.1" value="2.0">
+        <div class="mini">Clean ratios like 2:1 make repeated stress cycles easier to interpret.</div>
+      </div>
+
+      <div class="control">
+        <label for="timeScale"><span>Animation speed</span><span id="timeScaleValue"></span></label>
+        <input id="timeScale" type="range" min="0.0" max="4.0" step="0.1" value="1.2">
+        <div class="mini">Set to 0 to freeze the twin and inspect a specific configuration.</div>
+      </div>
+
+      <div class="control">
+        <label for="cameraTilt"><span>3D camera tilt</span><span id="cameraTiltValue"></span></label>
+        <input id="cameraTilt" type="range" min="8" max="42" step="1" value="24">
+        <div class="mini">Tilt the camera to reveal orbital depth and reduce overlap between the moons.</div>
+      </div>
+    </div>
+
+    <h2>Core Telemetry</h2>
+    <div class="telemetry-grid">
+      <div class="metric">
+        <div class="label">Planet Year</div>
+        <div class="value" id="metricYear">2.70y</div>
+        <div class="sub">Mahat around Aruna</div>
+      </div>
+      <div class="metric">
+        <div class="label">Mutual Period</div>
+        <div class="value" id="metricMutual">3.10d</div>
+        <div class="sub">Eka and Dvaya</div>
+      </div>
+      <div class="metric">
+        <div class="label">Tidal Index</div>
+        <div class="value" id="metricTide">100</div>
+        <div class="sub">Relative heating proxy</div>
+      </div>
+      <div class="metric">
+        <div class="label">Stability</div>
+        <div class="value" id="metricStability">0.84</div>
+        <div class="sub">Narrative-safe regime</div>
+      </div>
+    </div>
+
+    <h2>Forecast Events</h2>
+    <ul class="event-list" id="eventList"></ul>
+
+    <h2>Scene Capture</h2>
+    <div class="panel">
+      <div class="capture-form">
+        <input id="sceneTitleInput" type="text" placeholder="Scene title, e.g. Dvaya eclipse over Crown Vents">
+        <textarea id="sceneNoteInput" placeholder="What is interesting about this frame for the story?"></textarea>
+        <div class="capture-actions">
+          <button id="captureSceneButton" type="button">Capture Current State</button>
+          <button id="exportScenesButton" type="button">Export Captures</button>
+        </div>
+      </div>
+      <p class="mini">Tip: set <code>Animation speed</code> to <code>0</code> before capturing a precise scene.</p>
+      <ul class="capture-list" id="sceneCaptureList"></ul>
+    </div>
+
+    <h2>Quick Help</h2>
+    <div class="panel">
+      <h3>How To Read It</h3>
+      <ul class="help-list">
+        <li><b>System</b> shows the 3D orbital architecture of Aruna, Mahat, Eka, Dvaya, and Shruti.</li>
+        <li><b>Sky</b> shows the view from Eka, especially why Dvaya stays in one part of the sky.</li>
+        <li><b>Stability</b> shows whether your binary geometry still feels believable.</li>
+        <li><b>Twin</b> combines system view, plume forecast, and diagnostics for writing scenes.</li>
+        <li><b>3D camera tilt</b> helps separate overlapping moons by revealing depth.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <main>
+    <canvas id="viz"></canvas>
+
+    <div class="bottom-dock">
+      <section class="card timeline">
+        <h3>Cycle Forecast</h3>
+        <p id="timelineLabel">Plume cycle phase tracks the combined effect of eccentricity, pair alignment, and Shruti’s long-period forcing.</p>
+        <div class="timeline-bar"><span id="timelineFill"></span></div>
+        <div class="legend">
+          <span><i style="background:#ffd792"></i>Aruna</span>
+          <span><i style="background:#6f91c2"></i>Mahat</span>
+          <span><i style="background:#dff8ff"></i>Eka</span>
+          <span><i style="background:#7d93a1"></i>Dvaya</span>
+          <span><i style="background:#f1c37d"></i>Shruti</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Twin Diagnostics</h3>
+        <div class="small-grid">
+          <div>
+            <strong id="diagCompanion">12.2°</strong>
+            Dvaya apparent width from Eka
+          </div>
+          <div>
+            <strong id="diagGravity">0.071 g</strong>
+            Eka surface gravity
+          </div>
+          <div>
+            <strong id="diagTemp">157 K</strong>
+            Radiative equilibrium near Mahat
+          </div>
+          <div>
+            <strong id="diagHill">34,000 km</strong>
+            Pair Hill-radius scale
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="helpModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="helpModalTitle">Digital Twin Help</h2>
+          <p class="mini">Quick in-app documentation for reading the simulation. The longer reference still exists at <code>notes/binary_exomoon_simulation_guide.md</code>.</p>
+        </div>
+        <button class="modal-close" id="closeHelpButton" type="button">Close</button>
+      </div>
+
+      <div class="modal-grid">
+        <section class="modal-card">
+          <h3>What This Is</h3>
+          <p>This simulator is a story-facing digital twin for the <code>Aruna-Mahat-Eka-Dvaya-Shruti</code> system. It is meant to help with worldbuilding, scene planning, and plausibility checks rather than replace a full astrophysics engine.</p>
+        </section>
+
+        <section class="modal-card">
+          <h3>View Modes</h3>
+          <ul>
+            <li><b>System</b>: 3D orbital architecture of the star, planet, and three moons.</li>
+            <li><b>Sky</b>: sky from Eka, showing Dvaya's near-fixed position and Mahat's eclipse influence.</li>
+            <li><b>Stability</b>: simplified plausibility chart for binary separation, eccentricity, and tidal forcing.</li>
+            <li><b>Twin</b>: combined operational dashboard with orbital view, plume forecast, and diagnostics.</li>
+          </ul>
+        </section>
+
+        <section class="modal-card">
+          <h3>Presets</h3>
+          <ul>
+            <li><b>Baseline</b>: best default canon candidate.</li>
+            <li><b>High Tide</b>: stronger tides, stronger plume drama, higher operational risk.</li>
+            <li><b>Edge Case</b>: intentionally near the unstable boundary, useful for testing limits.</li>
+          </ul>
+        </section>
+
+        <section class="modal-card">
+          <h3>Key Controls</h3>
+          <ul>
+            <li><b>Planet mass</b>: raises or lowers tides and system harshness.</li>
+            <li><b>Pair orbit</b>: moves the binary barycenter closer to or farther from Mahat.</li>
+            <li><b>Pair separation</b>: one of the most important stability controls.</li>
+            <li><b>Pair eccentricity</b>: drives tidal heating and plume potential.</li>
+            <li><b>3D camera tilt</b>: best control for reducing overlap confusion.</li>
+          </ul>
+        </section>
+
+        <section class="modal-card">
+          <h3>How To Read Depth</h3>
+          <ul>
+            <li>Faint dashed lines are depth guides, not physical structures.</li>
+            <li>Soft shadow ellipses are readability cues, not literal shadows in space.</li>
+            <li>Slight size changes indicate which bodies are nearer or farther.</li>
+          </ul>
+        </section>
+
+        <section class="modal-card">
+          <h3>Telemetry And Forecast</h3>
+          <ul>
+            <li><b>Tidal Index</b>: a relative heating proxy, not a direct wattage measure.</li>
+            <li><b>Stability</b>: a worldbuilding plausibility score.</li>
+            <li><b>Forecast Events</b>: converts current orbital state into narrative-friendly science cues.</li>
+            <li><b>Cycle Forecast</b>: current plume-state estimate based on time, eccentricity, and resonance.</li>
+          </ul>
+        </section>
+
+        <section class="modal-card">
+          <h3>Visual Legend</h3>
+          <div class="legend-grid">
+            <div class="legend-chip">
+              <span class="legend-dot" style="background:#ffd792"></span>
+              <span><b>Aruna</b><br>the system star</span>
+            </div>
+            <div class="legend-chip">
+              <span class="legend-dot" style="background:#6f91c2"></span>
+              <span><b>Mahat</b><br>the giant planet</span>
+            </div>
+            <div class="legend-chip">
+              <span class="legend-dot" style="background:#dff8ff"></span>
+              <span><b>Eka</b><br>the active ocean moon</span>
+            </div>
+            <div class="legend-chip">
+              <span class="legend-dot" style="background:#7d93a1"></span>
+              <span><b>Dvaya</b><br>the binary companion</span>
+            </div>
+            <div class="legend-chip">
+              <span class="legend-dot" style="background:#f1c37d"></span>
+              <span><b>Shruti</b><br>the outer resonant moon</span>
+            </div>
+            <div class="legend-chip">
+              <span class="legend-line"></span>
+              <span><b>Depth guide</b><br>shows front/back ordering</span>
+            </div>
+            <div class="legend-chip">
+              <span class="legend-shadow"></span>
+              <span><b>Shadow projection</b><br>helps separate overlapping bodies</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="modal-card">
+          <h3>Writing Scenes</h3>
+          <ul>
+            <li>Use <b>Sky</b> when writing descriptive passages about Dvaya, Mahat, eclipses, and reflected light.</li>
+            <li>Use <b>System</b> or <b>Twin</b> when you want to stage rendezvous, flythroughs, or orbital alignment scenes.</li>
+            <li>Set <b>Animation speed</b> to <b>0</b> when you find a composition you like, then treat that frozen frame as your scene moment.</li>
+            <li>Use <b>High Tide</b> for riskier plume sampling scenes and <b>Baseline</b> for your likely canon default.</li>
+            <li>Check <b>Forecast Events</b> before writing science dialogue so the scene matches the current plume or eclipse state.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const G = 6.67430e-11;
+    const AU_KM = 149_597_870.7;
+    const SOLAR_MASS_KG = 1.98847e30;
+    const JUPITER_MASS_KG = 1.89813e27;
+    const EKA_MASS = 6.5e20;
+    const DVAYA_MASS = 2.0e21;
+    const EKA_RADIUS_KM = 820;
+    const DVAYA_RADIUS_KM = 1180;
+
+    const sceneTitleMap = {
+      system: "System view",
+      sky: "Sky from Eka",
+      stability: "Stability and tides",
+      twin: "Digital twin composite"
+    };
+
+    const sceneTextMap = {
+      system: "Nested orbital architecture: Aruna at the center, Mahat in the cold outer zone, the Eka-Dvaya binary circling a shared barycenter, and Shruti acting as the resonance keeper.",
+      sky: "View from Eka’s near side. Because the binary is mutually tidally locked, Dvaya hovers over nearly the same sky sector instead of rising and setting like Earth’s Moon.",
+      stability: "This layer focuses on what breaks the system: too-wide separation, too-high eccentricity, or too much forcing from Mahat and Shruti. It is simplified, but physically motivated.",
+      twin: "The twin mode merges system layout, plume-state forecasting, and operational cues. This is the closest to an in-universe science dashboard for the book."
+    };
+
+    const presets = {
+      baseline: {
+        values: {
+          starLuminosity: 0.40,
+          planetDistance: 1.80,
+          planetMass: 0.22,
+          pairOrbit: 410000,
+          pairSeparation: 11000,
+          pairEccentricity: 0.018,
+          shrutiResonance: 2.0,
+          timeScale: 1.2,
+          cameraTilt: 24
+        },
+        note: "Baseline keeps the binary pair comfortably plausible while still giving Eka strong tidal flexing, a bright sky companion, and long-cycle plume variability."
+      },
+      hightide: {
+        values: {
+          starLuminosity: 0.38,
+          planetDistance: 1.72,
+          planetMass: 0.29,
+          pairOrbit: 340000,
+          pairSeparation: 9600,
+          pairEccentricity: 0.032,
+          shrutiResonance: 2.0,
+          timeScale: 1.5,
+          cameraTilt: 28
+        },
+        note: "High Tide exaggerates plume-driving stress for dramatic mission windows. It is still usable, but the geology becomes more violent and operations more dangerous."
+      },
+      edge: {
+        values: {
+          starLuminosity: 0.46,
+          planetDistance: 1.55,
+          planetMass: 0.41,
+          pairOrbit: 260000,
+          pairSeparation: 17000,
+          pairEccentricity: 0.064,
+          shrutiResonance: 2.4,
+          timeScale: 1.0,
+          cameraTilt: 32
+        },
+        note: "Edge Case deliberately pushes the system toward instability. It is useful for understanding which worldbuilding choices make the binary pair feel fragile or short-lived."
+      }
+    };
+
+    const controls = {
+      starLuminosity: document.getElementById("starLuminosity"),
+      planetDistance: document.getElementById("planetDistance"),
+      planetMass: document.getElementById("planetMass"),
+      pairOrbit: document.getElementById("pairOrbit"),
+      pairSeparation: document.getElementById("pairSeparation"),
+      pairEccentricity: document.getElementById("pairEccentricity"),
+      shrutiResonance: document.getElementById("shrutiResonance"),
+      timeScale: document.getElementById("timeScale"),
+      cameraTilt: document.getElementById("cameraTilt")
+    };
+
+    const valueLabels = {
+      starLuminosityValue: document.getElementById("starLuminosityValue"),
+      planetDistanceValue: document.getElementById("planetDistanceValue"),
+      planetMassValue: document.getElementById("planetMassValue"),
+      pairOrbitValue: document.getElementById("pairOrbitValue"),
+      pairSeparationValue: document.getElementById("pairSeparationValue"),
+      pairEccentricityValue: document.getElementById("pairEccentricityValue"),
+      shrutiResonanceValue: document.getElementById("shrutiResonanceValue"),
+      timeScaleValue: document.getElementById("timeScaleValue"),
+      cameraTiltValue: document.getElementById("cameraTiltValue")
+    };
+
+    const sceneTitleNode = document.getElementById("sceneTitle");
+    const sceneTextNode = document.getElementById("sceneText");
+    const statusHeadline = document.getElementById("statusHeadline");
+    const statusBadge = document.getElementById("statusBadge");
+    const statusList = document.getElementById("statusList");
+    const riskFill = document.getElementById("riskFill");
+    const presetNote = document.getElementById("presetNote");
+    const metricYear = document.getElementById("metricYear");
+    const metricMutual = document.getElementById("metricMutual");
+    const metricTide = document.getElementById("metricTide");
+    const metricStability = document.getElementById("metricStability");
+    const eventList = document.getElementById("eventList");
+    const timelineLabel = document.getElementById("timelineLabel");
+    const timelineFill = document.getElementById("timelineFill");
+    const diagCompanion = document.getElementById("diagCompanion");
+    const diagGravity = document.getElementById("diagGravity");
+    const diagTemp = document.getElementById("diagTemp");
+    const diagHill = document.getElementById("diagHill");
+    const helpModal = document.getElementById("helpModal");
+    const openHelpButton = document.getElementById("openHelpButton");
+    const closeHelpButton = document.getElementById("closeHelpButton");
+    const sceneTitleInput = document.getElementById("sceneTitleInput");
+    const sceneNoteInput = document.getElementById("sceneNoteInput");
+    const captureSceneButton = document.getElementById("captureSceneButton");
+    const exportScenesButton = document.getElementById("exportScenesButton");
+    const sceneCaptureList = document.getElementById("sceneCaptureList");
+
+    const canvas = document.getElementById("viz");
+    const ctx = canvas.getContext("2d");
+    const modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
+    const presetButtons = Array.from(document.querySelectorAll("[data-preset]"));
+
+    let mode = "system";
+    let activePreset = "baseline";
+    let cssWidth = 0;
+    let cssHeight = 0;
+    let dpr = 1;
+    let stars = [];
+    let time = 0;
+    let lastFrame = performance.now();
+    let sceneCaptures = [];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cssWidth = canvas.clientWidth;
+      cssHeight = canvas.clientHeight;
+      canvas.width = Math.floor(cssWidth * dpr);
+      canvas.height = Math.floor(cssHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStars();
+    }
+
+    function buildStars() {
+      let seed = 112233;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      stars = Array.from({ length: 620 }, () => ({
+        x: rand() * cssWidth,
+        y: rand() * cssHeight,
+        r: 0.3 + rand() * 1.7,
+        a: 0.18 + rand() * 0.72
+      }));
+    }
+
+    function formatKm(value) {
+      return `${Math.round(value).toLocaleString()} km`;
+    }
+
+    function applyPreset(name) {
+      activePreset = name;
+      const preset = presets[name];
+      Object.entries(preset.values).forEach(([key, value]) => {
+        controls[key].value = value;
+      });
+      presetNote.textContent = preset.note;
+      presetButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.preset === name);
+      });
+    }
+
+    function readState() {
+      const starLuminosity = parseFloat(controls.starLuminosity.value);
+      const planetDistance = parseFloat(controls.planetDistance.value);
+      const planetMassMj = parseFloat(controls.planetMass.value);
+      const pairOrbitKm = parseFloat(controls.pairOrbit.value);
+      const pairSeparationKm = parseFloat(controls.pairSeparation.value);
+      const pairEccentricity = parseFloat(controls.pairEccentricity.value);
+      const shrutiRatio = parseFloat(controls.shrutiResonance.value);
+      const timeScale = parseFloat(controls.timeScale.value);
+      const cameraTiltDeg = parseFloat(controls.cameraTilt.value);
+      const cameraTilt = cameraTiltDeg * Math.PI / 180;
+
+      const starMassSolar = Math.max(0.68, Math.min(1.02, 0.55 + starLuminosity * 0.62));
+      const starMassKg = starMassSolar * SOLAR_MASS_KG;
+      const planetMassKg = planetMassMj * JUPITER_MASS_KG;
+      const pairMassKg = EKA_MASS + DVAYA_MASS;
+
+      const planetYear = Math.sqrt(Math.pow(planetDistance, 3) / starMassSolar);
+      const planetHillKm = planetDistance * AU_KM * Math.cbrt(planetMassKg / (3 * starMassKg));
+      const pairHillKm = pairOrbitKm * Math.cbrt(pairMassKg / (3 * planetMassKg));
+      const stableSeparationLimitKm = pairHillKm * 0.33;
+      const unsafeNearPlanetKm = planetHillKm * 0.02;
+
+      const binaryPeriodSeconds = 2 * Math.PI * Math.sqrt(Math.pow(pairSeparationKm * 1000, 3) / (G * pairMassKg));
+      const pairOrbitSeconds = 2 * Math.PI * Math.sqrt(Math.pow(pairOrbitKm * 1000, 3) / (G * planetMassKg));
+      const binaryPeriodDays = binaryPeriodSeconds / 86400;
+      const pairOrbitDays = pairOrbitSeconds / 86400;
+      const shrutiDays = pairOrbitDays * shrutiRatio;
+
+      const eqTemp = 278 * Math.pow(starLuminosity, 0.25) / Math.sqrt(planetDistance);
+      const gravityMs2 = (G * EKA_MASS) / Math.pow(EKA_RADIUS_KM * 1000, 2);
+      const gravityG = gravityMs2 / 9.80665;
+      const companionAngularSizeDeg = 2 * Math.atan(DVAYA_RADIUS_KM / pairSeparationKm) * 180 / Math.PI;
+      const tideProxy = 100 * Math.min(1.8, (planetMassMj / 0.22) * Math.pow(410000 / pairOrbitKm, 3) * Math.pow(Math.max(pairEccentricity, 0.001) / 0.018, 2));
+      const plumeCycle = 0.5 + 0.5 * Math.sin(time * 0.7 + pairEccentricity * 22 + shrutiRatio);
+      const resonanceSignal = 0.5 + 0.5 * Math.sin(time * 0.22 / shrutiRatio + pairOrbitKm / 180000);
+      const eclipseIndex = 0.5 + 0.5 * Math.sin(time * 0.16 + pairOrbitKm / 70000);
+
+      let risk = 0.14;
+      const risks = [];
+
+      if (pairSeparationKm > stableSeparationLimitKm) {
+        risk += 0.34;
+        risks.push(`Binary separation is wider than the conservative stability target (${Math.round(stableSeparationLimitKm).toLocaleString()} km). Mahat may pull the pair apart over long times.`);
+      } else {
+        risks.push(`Binary separation remains inside the conservative stability target (${Math.round(stableSeparationLimitKm).toLocaleString()} km).`);
+      }
+
+      if (pairOrbitKm < unsafeNearPlanetKm) {
+        risk += 0.26;
+        risks.push(`The binary barycenter is tucked too close to Mahat relative to the planet Hill scale. Planetary forcing becomes harsh.`);
+      } else {
+        risks.push(`The binary barycenter is far enough from Mahat to remain distinct while still experiencing strong tides.`);
+      }
+
+      if (pairEccentricity > 0.06) {
+        risk += 0.22;
+        risks.push(`Eccentricity is high enough to threaten long-term stability and create overactive fracture stress.`);
+      } else if (pairEccentricity < 0.005) {
+        risk += 0.10;
+        risks.push(`Eccentricity is very low, so the system may not deliver enough tidal heating for dramatic plume activity.`);
+      } else {
+        risks.push(`Eccentricity is in the productive range for tidal heating without obviously breaking the binary.`);
+      }
+
+      if (shrutiRatio < 1.8 || shrutiRatio > 2.4) {
+        risk += 0.08;
+        risks.push(`Shruti's resonance is less clean, so the long-cycle forcing becomes harder to interpret and justify.`);
+      } else {
+        risks.push(`Shruti provides a clean long-cycle resonance that helps preserve orbital eccentricity.`);
+      }
+
+      if (planetMassMj > 0.45) {
+        risk += 0.12;
+        risks.push(`Mahat is getting massive enough that radiation and dynamical harshness start competing with usability.`);
+      }
+
+      risk = Math.max(0, Math.min(1, risk));
+      const stabilityScore = 1 - risk;
+
+      return {
+        starLuminosity,
+        starMassSolar,
+        planetDistance,
+        planetMassMj,
+        pairOrbitKm,
+        pairSeparationKm,
+        pairEccentricity,
+        shrutiRatio,
+        timeScale,
+        cameraTiltDeg,
+        cameraTilt,
+        planetYear,
+        planetHillKm,
+        pairHillKm,
+        stableSeparationLimitKm,
+        unsafeNearPlanetKm,
+        binaryPeriodDays,
+        pairOrbitDays,
+        shrutiDays,
+        eqTemp,
+        gravityG,
+        companionAngularSizeDeg,
+        tideProxy,
+        plumeCycle,
+        resonanceSignal,
+        eclipseIndex,
+        stabilityScore,
+        risk,
+        risks
+      };
+    }
+
+    function updateLabels(state) {
+      valueLabels.starLuminosityValue.textContent = `${state.starLuminosity.toFixed(2)} L☉`;
+      valueLabels.planetDistanceValue.textContent = `${state.planetDistance.toFixed(2)} AU`;
+      valueLabels.planetMassValue.textContent = `${state.planetMassMj.toFixed(2)} Mj`;
+      valueLabels.pairOrbitValue.textContent = formatKm(state.pairOrbitKm);
+      valueLabels.pairSeparationValue.textContent = formatKm(state.pairSeparationKm);
+      valueLabels.pairEccentricityValue.textContent = state.pairEccentricity.toFixed(3);
+      valueLabels.shrutiResonanceValue.textContent = `${state.shrutiRatio.toFixed(1)} : 1`;
+      valueLabels.timeScaleValue.textContent = `${state.timeScale.toFixed(1)}x`;
+      valueLabels.cameraTiltValue.textContent = `${state.cameraTiltDeg.toFixed(0)}°`;
+    }
+
+    function buildEventForecast(state) {
+      const plumeState = state.plumeCycle > 0.7 ? "Major plume window" : state.plumeCycle > 0.42 ? "Moderate venting" : "Quiet vent phase";
+      const eclipseState = state.eclipseIndex > 0.68 ? "Long eclipse season" : state.eclipseIndex > 0.38 ? "Mixed lighting cycle" : "Bright reflected-light interval";
+      const resonanceState = state.resonanceSignal > 0.66 ? "Resonant stress crest" : state.resonanceSignal > 0.36 ? "Nominal resonance coupling" : "Resonance trough";
+
+      return [
+        {
+          label: plumeState,
+          detail: `Plume forecast ${(state.plumeCycle * 100).toFixed(0)}%. Higher values imply better flythrough sampling but more hazard near active fissures.`
+        },
+        {
+          label: resonanceState,
+          detail: `Shruti cycle ${(state.resonanceSignal * 100).toFixed(0)}%. This is the slow stress modulation that keeps the binary from going fully quiet.`
+        },
+        {
+          label: eclipseState,
+          detail: `Lighting index ${(state.eclipseIndex * 100).toFixed(0)}%. Good for atmosphere and sky scenes, but it also affects power and thermal operations.`
+        }
+      ];
+    }
+
+    function updateDashboard(state) {
+      sceneTitleNode.textContent = sceneTitleMap[mode];
+      sceneTextNode.textContent = sceneTextMap[mode];
+
+      if (state.risk < 0.32) {
+        statusHeadline.textContent = "System is operating in a comfortable narrative-safe regime.";
+        statusBadge.textContent = "Nominal";
+      } else if (state.risk < 0.58) {
+        statusHeadline.textContent = "System remains usable, but the edges are starting to show.";
+        statusBadge.textContent = "Watch";
+      } else {
+        statusHeadline.textContent = "System is drifting into dynamically stressed territory.";
+        statusBadge.textContent = "Critical";
+      }
+
+      statusList.innerHTML = state.risks.map((item) => `<li>${item}</li>`).join("");
+      riskFill.style.width = `${state.risk * 100}%`;
+
+      metricYear.textContent = `${state.planetYear.toFixed(2)}y`;
+      metricMutual.textContent = `${state.binaryPeriodDays.toFixed(2)}d`;
+      metricTide.textContent = `${state.tideProxy.toFixed(0)}`;
+      metricStability.textContent = state.stabilityScore.toFixed(2);
+
+      diagCompanion.textContent = `${state.companionAngularSizeDeg.toFixed(1)}°`;
+      diagGravity.textContent = `${state.gravityG.toFixed(3)} g`;
+      diagTemp.textContent = `${state.eqTemp.toFixed(0)} K`;
+      diagHill.textContent = formatKm(state.pairHillKm);
+
+      const events = buildEventForecast(state);
+      eventList.innerHTML = events.map((event) => `<li><b>${event.label}</b><br>${event.detail}</li>`).join("");
+
+      timelineFill.style.width = `${state.plumeCycle * 100}%`;
+      timelineLabel.textContent = `Current plume-state forecast: ${(state.plumeCycle * 100).toFixed(0)}% active, with resonance ${(state.resonanceSignal * 100).toFixed(0)}% and eclipse ${(state.eclipseIndex * 100).toFixed(0)}%.`;
+    }
+
+    function summarizeCapture(state) {
+      return {
+        view: mode,
+        preset: activePreset || "custom",
+        planetYear: `${state.planetYear.toFixed(2)}y`,
+        mutualPeriod: `${state.binaryPeriodDays.toFixed(2)}d`,
+        tideIndex: Number(state.tideProxy.toFixed(0)),
+        stability: Number(state.stabilityScore.toFixed(2)),
+        companionAngle: `${state.companionAngularSizeDeg.toFixed(1)}°`,
+        plumeForecast: `${(state.plumeCycle * 100).toFixed(0)}%`,
+        eclipseIndex: `${(state.eclipseIndex * 100).toFixed(0)}%`,
+        controls: {
+          starLuminosity: state.starLuminosity,
+          planetDistance: state.planetDistance,
+          planetMassMj: state.planetMassMj,
+          pairOrbitKm: state.pairOrbitKm,
+          pairSeparationKm: state.pairSeparationKm,
+          pairEccentricity: state.pairEccentricity,
+          shrutiRatio: state.shrutiRatio,
+          cameraTiltDeg: state.cameraTiltDeg,
+          timeScale: state.timeScale
+        }
+      };
+    }
+
+    function renderSceneCaptures() {
+      if (sceneCaptures.length === 0) {
+        sceneCaptureList.innerHTML = `<li class="capture-item"><div class="meta">No scene captures yet.</div><div class="note">Freeze a frame, add a title and note, then capture the current state.</div></li>`;
+        return;
+      }
+
+      sceneCaptureList.innerHTML = sceneCaptures.slice().reverse().map((capture) => `
+        <li class="capture-item">
+          <strong>${escapeHtml(capture.title)}</strong>
+          <div class="meta">${capture.view.toUpperCase()} • preset ${escapeHtml(capture.preset)} • plume ${capture.summary.plumeForecast} • stability ${capture.summary.stability}</div>
+          <div class="note">${escapeHtml(capture.note || "No note.")}</div>
+        </li>
+      `).join("");
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function downloadCaptures() {
+      const blob = new Blob([JSON.stringify(sceneCaptures, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "binary_exomoon_scene_captures.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function drawBackground() {
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
+      const glow = ctx.createRadialGradient(cssWidth * 0.56, cssHeight * 0.42, 10, cssWidth * 0.56, cssHeight * 0.42, cssWidth * 0.7);
+      glow.addColorStop(0, "rgba(28, 55, 83, 0.34)");
+      glow.addColorStop(1, "rgba(2, 7, 13, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+      for (const star of stars) {
+        ctx.fillStyle = `rgba(240, 248, 255, ${star.a})`;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawBody(x, y, radius, fillA, fillB = fillA) {
+      const grad = ctx.createRadialGradient(x - radius * 0.34, y - radius * 0.34, radius * 0.2, x, y, radius * 1.15);
+      grad.addColorStop(0, fillA);
+      grad.addColorStop(1, fillB);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawBody3D(body) {
+      const radius = body.radius * body.scale;
+      const grad = ctx.createRadialGradient(
+        body.x - radius * 0.34,
+        body.y - radius * 0.34,
+        radius * 0.18,
+        body.x,
+        body.y,
+        radius * 1.18
+      );
+      grad.addColorStop(0, body.fillA);
+      grad.addColorStop(1, body.fillB);
+      ctx.save();
+      ctx.globalAlpha = body.alpha;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(body.x, body.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function orbitStroke(x, y, radius, color, ellipseY = 1, dashed = false) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      if (dashed) {
+        ctx.setLineDash([6, 8]);
+      }
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius, radius * ellipseY, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function orbitPoint(radius, angle, yScale, zScale) {
+      return {
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius * yScale,
+        z: Math.sin(angle) * radius * zScale
+      };
+    }
+
+    function projectPoint(point, state, originX, originY, depthScale) {
+      const cosTilt = Math.cos(state.cameraTilt);
+      const sinTilt = Math.sin(state.cameraTilt);
+      const yTilt = point.y * cosTilt - point.z * sinTilt;
+      const zTilt = point.y * sinTilt + point.z * cosTilt;
+      const perspective = 1 + zTilt * depthScale;
+      return {
+        x: originX + point.x * perspective,
+        y: originY + yTilt * perspective,
+        z: zTilt,
+        scale: perspective
+      };
+    }
+
+    function drawOrbit3D(originX, originY, radius, yScale, zScale, state, color, dashed = false) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      if (dashed) {
+        ctx.setLineDash([6, 8]);
+      }
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i += 1) {
+        const angle = (i / 160) * Math.PI * 2;
+        const point = orbitPoint(radius, angle, yScale, zScale);
+        const projected = projectPoint(point, state, originX, originY, 0.0022);
+        if (i === 0) {
+          ctx.moveTo(projected.x, projected.y);
+        } else {
+          ctx.lineTo(projected.x, projected.y);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDepthGuide(x, y, z, length = 34) {
+      const alpha = Math.min(0.22, 0.08 + Math.abs(z) * 0.0016);
+      ctx.save();
+      ctx.strokeStyle = `rgba(173, 214, 245, ${alpha})`;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.moveTo(x, y - length * 0.35);
+      ctx.lineTo(x, y + length);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawShadowProjection(x, y, scale, width = 18) {
+      ctx.save();
+      ctx.fillStyle = "rgba(4, 10, 18, 0.18)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 14, width * scale, width * 0.34 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function getOrbitalFrame(state) {
+      const centerX = cssWidth * 0.54;
+      const centerY = cssHeight * 0.56;
+      const planetOrbitPx = Math.min(cssWidth, cssHeight) * 0.31;
+      const planetAngle = time * 0.16;
+      const planet3D = orbitPoint(planetOrbitPx, planetAngle, 0.82, 0.22);
+      const planetProjected = projectPoint(planet3D, state, centerX, centerY, 0.0016);
+      const pairOrbitPx = 55 + (state.pairOrbitKm - 180000) / 520000 * 140;
+      const pairAngle = time * 0.54;
+      const pairOrbit3D = orbitPoint(pairOrbitPx, pairAngle, 1 - state.pairEccentricity * 0.72, 0.34);
+      const baryProjected = projectPoint(
+        {
+          x: planet3D.x + pairOrbit3D.x,
+          y: planet3D.y + pairOrbit3D.y,
+          z: planet3D.z + pairOrbit3D.z
+        },
+        state,
+        centerX,
+        centerY,
+        0.002
+      );
+      const binarySepPx = 18 + (state.pairSeparationKm - 5000) / 17000 * 64;
+      const binaryAngle = time * (1.84 + state.pairEccentricity * 7);
+      const massFraction = DVAYA_MASS / (EKA_MASS + DVAYA_MASS);
+      const ekaDist = binarySepPx * massFraction;
+      const dvayaDist = binarySepPx - ekaDist;
+      const ekaOrbit3D = orbitPoint(ekaDist, binaryAngle, 0.94, 0.52);
+      const dvayaOrbit3D = orbitPoint(dvayaDist, binaryAngle + Math.PI, 0.94, 0.52);
+      const ekaProjected = projectPoint(
+        {
+          x: planet3D.x + pairOrbit3D.x + ekaOrbit3D.x,
+          y: planet3D.y + pairOrbit3D.y + ekaOrbit3D.y,
+          z: planet3D.z + pairOrbit3D.z + ekaOrbit3D.z
+        },
+        state,
+        centerX,
+        centerY,
+        0.0024
+      );
+      const dvayaProjected = projectPoint(
+        {
+          x: planet3D.x + pairOrbit3D.x + dvayaOrbit3D.x,
+          y: planet3D.y + pairOrbit3D.y + dvayaOrbit3D.y,
+          z: planet3D.z + pairOrbit3D.z + dvayaOrbit3D.z
+        },
+        state,
+        centerX,
+        centerY,
+        0.0024
+      );
+      const shrutiOrbitPx = pairOrbitPx * state.shrutiRatio * 0.52;
+      const shrutiAngle = -time * 0.54 / state.shrutiRatio;
+      const shrutiOrbit3D = orbitPoint(shrutiOrbitPx, shrutiAngle, 0.94, -0.28);
+      const shrutiProjected = projectPoint(
+        {
+          x: planet3D.x + shrutiOrbit3D.x,
+          y: planet3D.y + shrutiOrbit3D.y,
+          z: planet3D.z + shrutiOrbit3D.z
+        },
+        state,
+        centerX,
+        centerY,
+        0.0019
+      );
+
+      return {
+        centerX,
+        centerY,
+        planetOrbitPx,
+        planetX: planetProjected.x,
+        planetY: planetProjected.y,
+        planetZ: planetProjected.z,
+        planetScale: planetProjected.scale,
+        pairOrbitPx,
+        baryX: baryProjected.x,
+        baryY: baryProjected.y,
+        baryZ: baryProjected.z,
+        binarySepPx,
+        ekaX: ekaProjected.x,
+        ekaY: ekaProjected.y,
+        ekaZ: ekaProjected.z,
+        ekaScale: ekaProjected.scale,
+        dvayaX: dvayaProjected.x,
+        dvayaY: dvayaProjected.y,
+        dvayaZ: dvayaProjected.z,
+        dvayaScale: dvayaProjected.scale,
+        shrutiOrbitPx,
+        shrutiX: shrutiProjected.x,
+        shrutiY: shrutiProjected.y,
+        shrutiZ: shrutiProjected.z,
+        shrutiScale: shrutiProjected.scale
+      };
+    }
+
+    function drawSystemView(state, twinMode = false) {
+      drawBackground();
+      const f = getOrbitalFrame(state);
+
+      drawOrbit3D(f.centerX, f.centerY, f.planetOrbitPx, 0.82, 0.22, state, "rgba(125, 215, 255, 0.16)");
+      drawBody(f.centerX, f.centerY, 20, "#ffd792", "#d97929");
+
+      drawDepthGuide(f.planetX, f.planetY, f.planetZ, 46);
+      drawShadowProjection(f.planetX, f.planetY, f.planetScale, 38);
+      drawBody3D({
+        x: f.planetX,
+        y: f.planetY,
+        z: f.planetZ,
+        radius: 32 + state.planetMassMj * 12,
+        scale: f.planetScale,
+        alpha: 0.95,
+        fillA: "#7fa2d0",
+        fillB: "#30486f"
+      });
+      ctx.strokeStyle = "rgba(241, 195, 125, 0.24)";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.ellipse(f.planetX, f.planetY, 54 * f.planetScale, 15 * f.planetScale, -0.28, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawOrbit3D(f.planetX, f.planetY, f.pairOrbitPx, 1 - state.pairEccentricity * 0.72, 0.34, state, "rgba(219, 244, 255, 0.16)");
+      drawOrbit3D(f.baryX, f.baryY, f.binarySepPx * 0.52, 0.94, 0.52, state, "rgba(154, 240, 199, 0.16)", true);
+      drawOrbit3D(f.planetX, f.planetY, f.shrutiOrbitPx, 0.94, -0.28, state, "rgba(241, 195, 125, 0.14)", true);
+
+      const bodies = [
+        { name: "Eka", x: f.ekaX, y: f.ekaY, z: f.ekaZ, radius: 10, scale: f.ekaScale, alpha: 0.97, fillA: "#dff8ff", fillB: "#87abc5" },
+        { name: "Dvaya", x: f.dvayaX, y: f.dvayaY, z: f.dvayaZ, radius: 14, scale: f.dvayaScale, alpha: 0.95, fillA: "#7c93a2", fillB: "#33414a" },
+        { name: "Shruti", x: f.shrutiX, y: f.shrutiY, z: f.shrutiZ, radius: 7, scale: f.shrutiScale, alpha: 0.93, fillA: "#f1c37d", fillB: "#7b4a19" }
+      ].sort((a, b) => a.z - b.z);
+      bodies.forEach((body) => {
+        drawDepthGuide(body.x, body.y, body.z, 26);
+        drawShadowProjection(body.x, body.y, body.scale, Math.max(10, body.radius));
+        drawBody3D(body);
+      });
+
+      ctx.fillStyle = "rgba(238, 247, 255, 0.86)";
+      ctx.font = "13px IBM Plex Sans, Segoe UI, sans-serif";
+      ctx.fillText("Aruna", f.centerX + 28, f.centerY - 16);
+      ctx.fillText("Mahat", f.planetX + 38, f.planetY - 10);
+      ctx.fillText("Eka", f.ekaX + 14, f.ekaY - 4);
+      ctx.fillText("Dvaya", f.dvayaX + 16, f.dvayaY - 10);
+      ctx.fillText("Shruti", f.shrutiX + 12, f.shrutiY - 2);
+
+      if (twinMode) {
+        const plumeAlpha = 0.18 + state.plumeCycle * 0.32;
+        ctx.strokeStyle = `rgba(125, 215, 255, ${plumeAlpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(f.ekaX + 8, f.ekaY - 4);
+        ctx.quadraticCurveTo(f.ekaX + 42, f.ekaY - 28, f.ekaX + 54, f.ekaY - 52);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(238, 247, 255, 0.82)";
+        ctx.fillText(`Plume ${(state.plumeCycle * 100).toFixed(0)}%`, f.ekaX + 44, f.ekaY - 56);
+      }
+    }
+
+    function drawSkyView(state, twinMode = false) {
+      drawBackground();
+
+      const horizonY = cssHeight * 0.82;
+      const skyBaseX = cssWidth * 0.62;
+      const skyBaseY = cssHeight * 0.31;
+      const skyDepth = Math.sin(time * 0.24);
+      const dvayaSky3D = {
+        x: 142 + Math.sin(time * 0.24) * 16,
+        y: -26 + Math.sin(time * 0.12) * 8,
+        z: 54 * skyDepth
+      };
+      const planetSky3D = {
+        x: -232,
+        y: -34,
+        z: -48 + Math.cos(time * 0.12) * 18
+      };
+      const dvayaProjected = projectPoint(dvayaSky3D, state, skyBaseX, skyBaseY, 0.0022);
+      const planetProjected = projectPoint(planetSky3D, state, skyBaseX, skyBaseY, 0.0012);
+      const dvayaX = dvayaProjected.x;
+      const dvayaY = dvayaProjected.y;
+      const dvayaRadius = Math.min(180, Math.max(50, state.companionAngularSizeDeg * 2.5 * dvayaProjected.scale));
+      const planetX = planetProjected.x;
+      const planetY = planetProjected.y;
+      const planetRadius = 76 * planetProjected.scale;
+
+      const horizon = ctx.createLinearGradient(0, horizonY - 180, 0, cssHeight);
+      horizon.addColorStop(0, "rgba(72, 118, 170, 0.05)");
+      horizon.addColorStop(1, "rgba(5, 11, 18, 0.94)");
+      ctx.fillStyle = horizon;
+      ctx.fillRect(0, horizonY - 180, cssWidth, cssHeight - horizonY + 180);
+
+      ctx.strokeStyle = "rgba(182, 215, 248, 0.24)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      for (let x = 0; x <= cssWidth; x += 18) {
+        const y = horizonY + Math.sin(x * 0.0086) * 12 + Math.sin(x * 0.03) * 4;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      drawDepthGuide(dvayaX, dvayaY, dvayaSky3D.z, 32);
+      drawShadowProjection(dvayaX, dvayaY + 4, dvayaProjected.scale, dvayaRadius * 0.24);
+      drawBody3D({
+        x: dvayaX,
+        y: dvayaY,
+        z: dvayaSky3D.z,
+        radius: dvayaRadius,
+        scale: 1,
+        alpha: 0.97,
+        fillA: "#90a7b6",
+        fillB: "#30424f"
+      });
+      const phaseMask = 0.5 + 0.5 * Math.sin(time * 0.28 + state.resonanceSignal * 2);
+      ctx.fillStyle = `rgba(9, 14, 22, ${0.40 + 0.36 * (1 - phaseMask)})`;
+      ctx.beginPath();
+      ctx.arc(dvayaX + (1 - phaseMask) * dvayaRadius * 0.52, dvayaY, dvayaRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawDepthGuide(planetX, planetY, planetSky3D.z, 48);
+      drawShadowProjection(planetX, planetY + 8, planetProjected.scale, 44);
+      drawBody3D({
+        x: planetX,
+        y: planetY,
+        z: planetSky3D.z,
+        radius: planetRadius,
+        scale: 1,
+        alpha: 0.94,
+        fillA: "#7591c0",
+        fillB: "#263658"
+      });
+      ctx.strokeStyle = "rgba(241, 195, 125, 0.26)";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.ellipse(planetX, planetY, 110 * planetProjected.scale, 28 * planetProjected.scale, -0.3, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const dimmer = 0.10 + state.eclipseIndex * 0.20;
+      ctx.fillStyle = `rgba(3, 8, 14, ${dimmer})`;
+      ctx.fillRect(0, 0, cssWidth, horizonY);
+
+      ctx.fillStyle = "rgba(238, 247, 255, 0.86)";
+      ctx.font = "13px IBM Plex Sans, Segoe UI, sans-serif";
+      ctx.fillText("Dvaya holds nearly the same sky position", dvayaX - 92, dvayaY + dvayaRadius + 22);
+      ctx.fillText("Mahat and ring arcs dominate eclipse seasons", planetX - 72, planetY + 124);
+
+      if (twinMode) {
+        ctx.fillText(`Eclipse ${(state.eclipseIndex * 100).toFixed(0)}%`, planetX - 26, planetY - 92);
+        ctx.fillText(`Resonance ${(state.resonanceSignal * 100).toFixed(0)}%`, dvayaX - 24, dvayaY - dvayaRadius - 22);
+      }
+    }
+
+    function drawStabilityView(state, twinMode = false) {
+      drawBackground();
+
+      const left = cssWidth * 0.10;
+      const top = cssHeight * 0.19;
+      const chartW = cssWidth * 0.74;
+      const chartH = cssHeight * 0.48;
+
+      ctx.strokeStyle = "rgba(189, 211, 231, 0.18)";
+      ctx.strokeRect(left, top, chartW, chartH);
+
+      ctx.strokeStyle = "rgba(154, 240, 199, 0.30)";
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i += 1) {
+        const sep = 5000 + (17000 * i / 100);
+        const plausibility = stabilityCurve(sep, state.pairOrbitKm, state.pairEccentricity, state.planetMassMj);
+        const x = left + (sep - 5000) / 17000 * chartW;
+        const y = top + chartH - plausibility * chartH;
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+
+      const markerP = stabilityCurve(state.pairSeparationKm, state.pairOrbitKm, state.pairEccentricity, state.planetMassMj);
+      const markerX = left + (state.pairSeparationKm - 5000) / 17000 * chartW;
+      const markerY = top + chartH - markerP * chartH;
+
+      ctx.fillStyle = "#f1c37d";
+      ctx.beginPath();
+      ctx.arc(markerX, markerY, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      const stableX = left + (state.stableSeparationLimitKm - 5000) / 17000 * chartW;
+      ctx.strokeStyle = "rgba(255, 143, 125, 0.32)";
+      ctx.beginPath();
+      ctx.moveTo(stableX, top);
+      ctx.lineTo(stableX, top + chartH);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(238, 247, 255, 0.86)";
+      ctx.font = "13px IBM Plex Sans, Segoe UI, sans-serif";
+      ctx.fillText("Binary separation", left + chartW - 120, top + chartH + 28);
+      ctx.fillText("Plausibility", left + 6, top - 10);
+      ctx.fillText("Conservative stability limit", stableX + 10, top + 24);
+
+      const tideX = cssWidth * 0.12;
+      const tideY = cssHeight * 0.76;
+      const tideW = cssWidth * 0.64;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.fillRect(tideX, tideY, tideW, 14);
+      const grad = ctx.createLinearGradient(tideX, tideY, tideX + tideW, tideY);
+      grad.addColorStop(0, "#9af0c7");
+      grad.addColorStop(0.58, "#f1c37d");
+      grad.addColorStop(1, "#ff8f7d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(tideX, tideY, Math.min(1, state.tideProxy / 100) * tideW, 14);
+      ctx.fillStyle = "rgba(238, 247, 255, 0.86)";
+      ctx.fillText(`Tidal heating proxy ${state.tideProxy.toFixed(0)} / 100`, tideX, tideY - 10);
+      ctx.fillText(`Pair Hill radius ${formatKm(state.pairHillKm)}`, tideX, tideY + 40);
+      ctx.fillText(`Mutual period ${state.binaryPeriodDays.toFixed(2)} days`, tideX + 280, tideY + 40);
+
+      if (twinMode) {
+        ctx.fillText(`Risk ${(state.risk * 100).toFixed(0)}%`, markerX + 12, markerY - 12);
+      }
+    }
+
+    function drawTwinComposite(state) {
+      drawSystemView(state, true);
+
+      const insetW = Math.min(340, cssWidth * 0.28);
+      const insetH = Math.min(220, cssHeight * 0.26);
+      const insetX = cssWidth - insetW - 36;
+      const insetY = cssHeight - insetH - 42;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(4, 12, 20, 0.82)";
+      ctx.strokeStyle = "rgba(145, 189, 224, 0.20)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(insetX, insetY, insetW, insetH, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.rect(insetX + 16, insetY + 18, insetW - 32, insetH - 58);
+      ctx.clip();
+      drawStabilityInset(state, insetX + 16, insetY + 18, insetW - 32, insetH - 58);
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(238, 247, 255, 0.88)";
+      ctx.font = "12px IBM Plex Sans, Segoe UI, sans-serif";
+      ctx.fillText("Twin overlay: stability + plume forecast", insetX + 18, insetY + insetH - 18);
+    }
+
+    function drawStabilityInset(state, x, y, w, h) {
+      ctx.strokeStyle = "rgba(189, 211, 231, 0.14)";
+      ctx.strokeRect(x, y, w, h);
+      ctx.strokeStyle = "rgba(154, 240, 199, 0.30)";
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i += 1) {
+        const sep = 5000 + (17000 * i / 100);
+        const plausibility = stabilityCurve(sep, state.pairOrbitKm, state.pairEccentricity, state.planetMassMj);
+        const px = x + (sep - 5000) / 17000 * w;
+        const py = y + h - plausibility * h;
+        if (i === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+
+      const dotX = x + (state.pairSeparationKm - 5000) / 17000 * w;
+      const dotY = y + h - stabilityCurve(state.pairSeparationKm, state.pairOrbitKm, state.pairEccentricity, state.planetMassMj) * h;
+      ctx.fillStyle = "#f1c37d";
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(238, 247, 255, 0.84)";
+      ctx.font = "11px IBM Plex Sans, Segoe UI, sans-serif";
+      ctx.fillText(`Plume ${(state.plumeCycle * 100).toFixed(0)}%`, x + 10, y + 16);
+      ctx.fillText(`Stability ${(state.stabilityScore * 100).toFixed(0)}%`, x + 10, y + 32);
+      ctx.fillText(`Companion ${state.companionAngularSizeDeg.toFixed(1)}°`, x + 10, y + 48);
+    }
+
+    function stabilityCurve(separationKm, pairOrbitKm, eccentricity, planetMassMj) {
+      const hillScale = Math.max(0.1, (pairOrbitKm / 410000) * Math.pow(0.22 / planetMassMj, 1 / 3));
+      const sepTerm = Math.min(1, separationKm / (12000 * hillScale));
+      const eccTerm = Math.min(1, eccentricity / 0.06);
+      const massTerm = Math.min(1, planetMassMj / 0.45);
+      return Math.max(0, 1 - (0.58 * sepTerm + 0.28 * eccTerm + 0.14 * massTerm));
+    }
+
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      const state = readState();
+      updateLabels(state);
+      updateDashboard(state);
+      time += dt * state.timeScale;
+
+      if (mode === "system") {
+        drawSystemView(state, false);
+      } else if (mode === "sky") {
+        drawSkyView(state, false);
+      } else if (mode === "stability") {
+        drawStabilityView(state, false);
+      } else {
+        drawTwinComposite(state);
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    modeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        mode = button.dataset.mode;
+        modeButtons.forEach((item) => item.classList.toggle("active", item === button));
+      });
+    });
+
+    presetButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        applyPreset(button.dataset.preset);
+      });
+    });
+
+    captureSceneButton.addEventListener("click", () => {
+      const state = readState();
+      const title = sceneTitleInput.value.trim() || `Scene ${sceneCaptures.length + 1}`;
+      const note = sceneNoteInput.value.trim();
+      sceneCaptures.push({
+        title,
+        note,
+        capturedAt: new Date().toISOString(),
+        view: mode,
+        preset: activePreset || "custom",
+        summary: summarizeCapture(state)
+      });
+      renderSceneCaptures();
+      sceneTitleInput.value = "";
+      sceneNoteInput.value = "";
+    });
+
+    exportScenesButton.addEventListener("click", () => {
+      downloadCaptures();
+    });
+
+    openHelpButton.addEventListener("click", () => {
+      helpModal.classList.add("open");
+      helpModal.setAttribute("aria-hidden", "false");
+    });
+
+    closeHelpButton.addEventListener("click", () => {
+      helpModal.classList.remove("open");
+      helpModal.setAttribute("aria-hidden", "true");
+    });
+
+    helpModal.addEventListener("click", (event) => {
+      if (event.target === helpModal) {
+        helpModal.classList.remove("open");
+        helpModal.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && helpModal.classList.contains("open")) {
+        helpModal.classList.remove("open");
+        helpModal.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    Object.values(controls).forEach((control) => {
+      control.addEventListener("input", () => {
+        if (controls.timeScale.value !== "0") {
+          activePreset = "";
+          presetButtons.forEach((button) => button.classList.remove("active"));
+        }
+      });
+    });
+
+    window.addEventListener("resize", resize);
+
+    applyPreset("baseline");
+    renderSceneCaptures();
+    resize();
+    requestAnimationFrame((now) => {
+      lastFrame = now;
+      render(now);
+    });
+  </script>
+</body>
+</html>
